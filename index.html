@@ -600,7 +600,7 @@
   <script>
     // Constants
     const TOTAL_BUDGET = 1650.00;
-    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzLxH3UE0rFQ3cjT2gw69BmhdjwYvSsFgpZRNmqpNntYSoQhetcPXclCxnpkKGlsAQg/exec';
+    const WEBHOOK_URL = '';
     const STORAGE_KEY = 'telur_purchases_data_v1';
 
     // Application State
@@ -1477,5 +1477,68 @@
       fetchDataFromGoogleSheet(false);
     };
   </script>
+  <script type="module">
+  // 1. Import pustaka Firebase versi terkini (CDN)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  // 2. Tampal konfigurasi projek Firebase anda di sini
+  const firebaseConfig = {
+    apiKey: "AIzaSyC1XwRwmhX5H8EP0EKI1sp5uOF5aSqtUXM",
+    authDomain: "url-sumbangan-telur.firebaseapp.com",
+    projectId: "url-sumbangan-telur",
+    storageBucket: "url-sumbangan-telur.firebasestorage.app",
+    messagingSenderId: "463353515687",
+    appId: "1:463353515687:web:7821408beebb9fbe4c5582"
+  };
+
+  // Mulakan Firebase & Firestore
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Pemboleh ubah untuk simpan URL yang ditarik dari Firebase
+  let APPS_SCRIPT_URL = "";
+
+  // 3. Fungsi automatik untuk tarik URL dari Firebase semasa page dibuka
+  async function dapatkanUrlDariFirebase() {
+    try {
+      const docRef = doc(db, "tetapan", "appscript");
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        APPS_SCRIPT_URL = docSnap.data().url;
+        console.log("URL berjaya dimuatkan secara automatik!");
+      } else {
+        console.error("Dokumen tetapan tidak dijumpai di Firebase.");
+      }
+    } catch (error) {
+      console.error("Gagal tarik URL:", error);
+    }
+  }
+
+  // Jalankan fungsi ini serta-merta apabila halaman dibuka
+  dapatkanUrlDariFirebase();
+
+  // 4. Contoh fungsi semasa pengguna tekan butang Save / Hantar Data
+  window.hantarDataKeSheet = async function(dataBorang) {
+    // Pastikan URL sudah ditarik sebelum hantar data
+    if (!APPS_SCRIPT_URL) {
+      await dapatkanUrlDariFirebase();
+    }
+
+    // Hantar data ke Google Apps Script seperti biasa
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(dataBorang)
+    })
+    .then(res => res.text())
+    .then(jawapan => {
+      alert("Berjaya disimpan ke Google Sheet!");
+    })
+    .catch(err => {
+      alert("Ralat semasa menyimpan data.");
+    });
+  };
+</script>
 </body>
 </html>
